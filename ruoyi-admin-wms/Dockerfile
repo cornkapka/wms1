@@ -1,23 +1,24 @@
-FROM anapsix/alpine-java:8_server-jre_unlimited
+FROM eclipse-temurin:17-jre-jammy
 
-MAINTAINER Lion Li
+LABEL org.opencontainers.image.title="ruoyi-wms" \
+      org.opencontainers.image.description="RuoYi WMS backend"
 
-RUN mkdir -p /ruoyi/server/logs \
-    /ruoyi/server/temp \
-    /ruoyi/skywalking/agent
+ENV TZ=Asia/Shanghai \
+    SERVER_PORT=8180 \
+    LOG_PATH=/var/log/ruoyi \
+    JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -XX:MaxRAMPercentage=75.0"
 
-WORKDIR /ruoyi/server
+WORKDIR /app
 
-ENV SERVER_PORT=8080
+RUN groupadd --system --gid 10001 ruoyi \
+    && useradd --system --uid 10001 --gid ruoyi --home-dir /app --shell /usr/sbin/nologin ruoyi \
+    && mkdir -p /app/temp /var/log/ruoyi \
+    && chown -R ruoyi:ruoyi /app /var/log/ruoyi
 
-EXPOSE ${SERVER_PORT}
+COPY --chown=ruoyi:ruoyi target/ruoyi-admin-wms.jar /app/app.jar
 
-ADD ./target/ruoyi-admin.jar ./app.jar
+USER ruoyi:ruoyi
 
-ENTRYPOINT ["java", \
-            "-Djava.security.egd=file:/dev/./urandom", \
-            "-Dserver.port=${SERVER_PORT}", \
-            # 应用名称 如果想区分集群节点监控 改成不同的名称即可
-#            "-Dskywalking.agent.service_name=ruoyi-server", \
-#            "-javaagent:/ruoyi/skywalking/agent/skywalking-agent.jar", \
-            "-jar", "app.jar"]
+EXPOSE 8180
+
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
