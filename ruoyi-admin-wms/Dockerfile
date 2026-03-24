@@ -5,15 +5,14 @@ LABEL org.opencontainers.image.title="ruoyi-wms" \
 
 ENV TZ=Asia/Shanghai \
     SERVER_PORT=8180 \
-    LOG_PATH=/var/log/ruoyi \
     JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -XX:MaxRAMPercentage=75.0"
 
 WORKDIR /app
 
 RUN groupadd --system --gid 10001 ruoyi \
     && useradd --system --uid 10001 --gid ruoyi --home-dir /app --shell /usr/sbin/nologin ruoyi \
-    && mkdir -p /app/temp /var/log/ruoyi \
-    && chown -R ruoyi:ruoyi /app /var/log/ruoyi
+    && mkdir -p /app/logs /app/temp \
+    && chown -R ruoyi:ruoyi /app
 
 COPY --chown=ruoyi:ruoyi target/ruoyi-admin-wms.jar /app/app.jar
 
